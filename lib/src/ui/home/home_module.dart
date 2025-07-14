@@ -1,0 +1,8 @@
+import 'package:doro_tech/src/ui/home/viewmodel/home_viewmodel.dart';
+import 'package:get_it/get_it.dart';
+
+class HomeModule {
+  static void injections() {
+    GetIt.instance.registerLazySingleton(() => HomeViewModel());
+  }
+}
