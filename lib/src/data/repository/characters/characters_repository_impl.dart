@@ -1,4 +1,9 @@
 import 'package:doro_tech/src/data/service/characters/characters_service.dart';
+import 'package:doro_tech/src/domain/models/character_model.dart';
+import 'package:doro_tech/src/shared/pagination/paginated_response.dart';
+import 'package:doro_tech/src/shared/pagination/pagination.dart';
+import 'package:doro_tech/src/shared/utils/app_error.dart';
+import 'package:result_dart/src/result_dart_base.dart';
 
 import 'characters_repository.dart';
 
@@ -6,4 +11,10 @@ class CharactersRepositoryImpl implements ICharactersRepository {
   final ICharactersService charactersService;
 
   CharactersRepositoryImpl({required this.charactersService});
+
+  @override
+  Future<ResultDart<PaginatedResponse<CharacterModel>, AppError>>
+  getCharacters({required Pagination pagination}) {
+    return charactersService.getCharacters(pagination: pagination);
+  }
 }

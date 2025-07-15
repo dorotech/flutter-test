@@ -1,17 +1,22 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+
 enum StatusEnum {
-  alive('Alive'),
-  dead('Dead'),
-  undefined('Undefined');
+  alive('Alive', Colors.green),
+  dead('Dead', Colors.red),
+  unknown('Unknown', Colors.grey);
 
   final String statusLabel;
+  final Color statusColor;
 
-  const StatusEnum(this.statusLabel);
+  const StatusEnum(this.statusLabel, this.statusColor);
 
   static StatusEnum fromString(String? statusLabel) {
     return values.firstWhere(
       (status) =>
           status.statusLabel.toUpperCase() == statusLabel?.toUpperCase(),
-      orElse: () => undefined,
+      orElse: () => unknown,
     );
   }
 }

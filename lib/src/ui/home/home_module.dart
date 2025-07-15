@@ -3,6 +3,8 @@ import 'package:get_it/get_it.dart';
 
 class HomeModule {
   static void injections() {
-    GetIt.instance.registerLazySingleton(() => HomeViewModel());
+    GetIt.instance.registerLazySingleton(
+      () => HomeViewModel(charactersRepository: GetIt.I()),
+    );
   }
 }

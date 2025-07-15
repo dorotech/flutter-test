@@ -26,6 +26,7 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void dispose() {
     _tabController.dispose();
+    widget.homeViewModel.charactersListController.dispose();
     super.dispose();
   }
 
@@ -54,7 +55,13 @@ class _HomeScreenState extends State<HomeScreen>
             child: TabBarView(
               controller: _tabController,
               children: [
-                CharactersTab(),
+                CharactersTab(
+                  charactersListController: widget.homeViewModel.charactersListController,
+                  formKey: widget.homeViewModel.formKey,
+                  searchController: widget.homeViewModel.searchController,
+                  onSearch: widget.homeViewModel.getCharacters,
+                  onClearSearchField: widget.homeViewModel.onClearSearchField,
+                ),
                 FavoritesTab(),
               ],
             ),
