@@ -1,9 +1,11 @@
 import 'package:doro_tech/src/design_system/molecules/characters_card.dart';
 import 'package:doro_tech/src/shared/utils/app_state.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../design_system/molecules/dialogs/warning_dialog.dart';
 import '../../../../domain/models/character_model.dart';
+import '../../../../routing/routes.dart';
 
 class FavoritesTab extends StatelessWidget {
   final ValueNotifier<AppState<List<CharacterModel>>> favoriteCharactersState;
@@ -104,6 +106,9 @@ class FavoritesTab extends StatelessWidget {
                                 characterModel: character,
                                 onTapIcon: (_) => onUnFavorite(character.id),
                                 isFavorite: true,
+                                onTap: () {
+                                  context.push(Routes.detail.path, extra: character);
+                                },
                               ),
                             );
                           }).toList(),

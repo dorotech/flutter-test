@@ -10,6 +10,8 @@ class CharacterModel {
   final String origin;
   final String type;
   final GenderEnum gender;
+  final String location;
+  final List<int> episodesIds;
 
   CharacterModel({
     required this.id,
@@ -20,6 +22,8 @@ class CharacterModel {
     required this.origin,
     required this.type,
     required this.gender,
+    required this.location,
+    required this.episodesIds,
   });
 
   factory CharacterModel.fromJson(Map<String, dynamic> json) {
@@ -32,6 +36,11 @@ class CharacterModel {
       origin: json['origin']['name'] ?? 'Unknown',
       type: json['type'] ?? 'Unknown',
       gender: GenderEnum.fromString(json['gender']),
+      location: json['location']['name'] ?? 'Unknown',
+      episodesIds: (json['episode'] as List<dynamic>).map((url) {
+        final uriParts = url.toString().split('/');
+        return int.parse(uriParts.last);
+      }).toList(),
     );
   }
 }

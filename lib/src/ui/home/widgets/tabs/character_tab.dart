@@ -3,10 +3,12 @@ import 'package:doro_tech/src/domain/enums/gender_enum.dart';
 import 'package:doro_tech/src/domain/enums/status_enum.dart';
 import 'package:doro_tech/src/shared/controllers/manual_pagination_controller.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../design_system/molecules/app_dropdown.dart';
 import '../../../../design_system/molecules/characters_card.dart';
 import '../../../../domain/models/character_model.dart';
+import '../../../../routing/routes.dart';
 import '../../../../shared/utils/validator.dart';
 
 class CharactersTab extends StatelessWidget {
@@ -121,16 +123,19 @@ class CharactersTab extends StatelessWidget {
               flex: 15,
               child: ManualPagination<CharacterModel>(
                 controller: charactersListController,
-                itemBuilder: (context, value) {
+                itemBuilder: (context, character) {
                   return CharactersCard(
-                    characterModel: value,
-                    isFavorite: favoriteCharactersId.contains(value.id),
+                    characterModel: character,
+                    isFavorite: favoriteCharactersId.contains(character.id),
                     onTapIcon: (bool favorite) {
                       if (favorite) {
-                        onFavorite(value.id);
+                        onFavorite(character.id);
                         return;
                       }
-                      onUnFavorite(value.id);
+                      onUnFavorite(character.id);
+                    },
+                    onTap: (){
+                      context.push(Routes.detail.path, extra: character);
                     },
                   );
                 },

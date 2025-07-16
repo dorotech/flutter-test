@@ -1,4 +1,6 @@
 import 'package:doro_tech/src/data/service/characters/characters_service.dart';
+import 'package:doro_tech/src/data/service/episodes/episodes_service.dart';
+import 'package:doro_tech/src/data/service/episodes/episodes_service_impl.dart';
 import 'package:get_it/get_it.dart';
 
 import 'characters/characters_service_impl.dart';
@@ -13,6 +15,9 @@ class ServiceModule {
     );
     GetIt.instance.registerLazySingleton<IFavoritesService>(
       () => FavoritesServiceImpl(GetIt.I()),
+    );
+    GetIt.instance.registerLazySingleton<IEpisodesService>(
+      () => EpisodesServiceImpl(GetIt.I()),
     );
   }
 }

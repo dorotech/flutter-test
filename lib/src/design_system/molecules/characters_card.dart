@@ -6,12 +6,14 @@ import 'dialogs/warning_dialog.dart';
 class CharactersCard extends StatefulWidget {
   final CharacterModel characterModel;
   final Function(bool isFavorite) onTapIcon;
+  final VoidCallback onTap;
   bool isFavorite;
 
   CharactersCard({
     required this.characterModel,
     required this.onTapIcon,
     required this.isFavorite,
+    required this.onTap,
     super.key,
   });
 
@@ -24,7 +26,7 @@ class _CharactersCardState extends State<CharactersCard> {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: (){},
+      onTap: widget.onTap,
       child: Card(
         color: const Color(0xFF2C2F33),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

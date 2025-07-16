@@ -3,6 +3,8 @@ import 'package:get_it/get_it.dart';
 
 class DetailModule {
   static void injections() {
-    GetIt.instance.registerLazySingleton(() => DetailViewModel());
+    GetIt.instance.registerFactory(
+      () => DetailViewModel(episodesRepository: GetIt.I()),
+    );
   }
 }

@@ -62,6 +62,16 @@ class CharactersServiceImpl implements ICharactersService {
         ),
       );
     } on DioException catch (e) {
+      if (e.response?.statusCode == 404 && e.response?.data['error'] == 'There is nothing here') {
+        Log.error("API retorna 404 quando nenhum item é encontrado pelo filtro: ${e.message}");
+        return Success(
+          PaginatedResponse(
+            pagination: pagination,
+            data: [],
+          ),
+        );
+      }
+
       Log.error("Erro de rede Dio: ${e.message}");
       return Failure(
         AppError(
