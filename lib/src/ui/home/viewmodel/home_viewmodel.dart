@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../data/repository/favorites/favorites_repository.dart';
 import '../../../design_system/molecules/dialogs/app_snackbar.dart';
 import '../../../design_system/molecules/dialogs/info_dialog.dart';
+import '../../../domain/enums/gender_enum.dart';
+import '../../../domain/enums/status_enum.dart';
 import '../../../domain/models/character_model.dart';
 import '../../../shared/pagination/paginated_response.dart';
 import '../../../shared/pagination/pagination.dart';
@@ -29,6 +31,9 @@ class HomeViewModel {
 
   PaginatedResponse<CharacterModel>? noFilterCache;
 
+  GenderEnum selectedGender = GenderEnum.all;
+  StatusEnum selectedStatus = StatusEnum.all;
+
   HomeViewModel({
     required this.charactersRepository,
     required this.favoritesRepository,
@@ -48,6 +53,8 @@ class HomeViewModel {
         await charactersRepository.getCharacters(
           pagination: pagination ?? Pagination(),
           name: searchController.text,
+          gender: selectedGender,
+          status: selectedStatus,
         );
 
     result.fold((_) {}, (error) {
@@ -58,13 +65,6 @@ class HomeViewModel {
     });
 
     return result.getOrNull();
-  }
-
-  void getCharactersWithFilter (){
-    if(searchController.text.isNotEmpty){
-      noFilterCache = charactersListController.cachedData;
-      charactersListController.reset();
-    }
   }
 
   Future<void> getFavoritesCharacters() async {
@@ -172,11 +172,28 @@ class HomeViewModel {
     );
   }
 
-  void onClearSearchField() {
-    if(noFilterCache != null){
-      charactersListController.cachedData = noFilterCache!;
-      charactersListController.currentPage = 1;
-      charactersListController.updateCurrentPageData();
+  void onChangeGenderFilter (GenderEnum currentSelectedGEnder){
+    selectedGender = currentSelectedGEnder;
+    onChangeFilters();
+  }
+
+  void onChangeStatusFilter (StatusEnum currentSelectedStatus){
+    selectedStatus = currentSelectedStatus;
+    onChangeFilters();
+  }
+
+  void onChangeFilters() {
+    if(searchController.text.isEmpty && selectedGender == GenderEnum.all && selectedStatus == StatusEnum.all){
+      if(noFilterCache != null){
+        charactersListController.cachedData = noFilterCache!;
+        charactersListController.currentPage = 1;
+        noFilterCache = null;
+        charactersListController.updateCurrentPageData();
+      }
+      return;
     }
+
+    noFilterCache ??= charactersListController.cachedData;
+    charactersListController.reset();
   }
 }

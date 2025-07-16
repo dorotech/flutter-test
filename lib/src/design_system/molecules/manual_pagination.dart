@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/controllers/manual_pagination_controller.dart';
+import 'app_dropdown.dart';
 
 class ManualPagination<T> extends StatelessWidget {
   final ManualPaginationController<T> controller;
@@ -103,18 +104,13 @@ class ManualPagination<T> extends StatelessWidget {
                   }
                 : null,
           ),
-          const SizedBox(width: 16),
           if (controller.availableDisplayLimits.length > 1) ...{
-            DropdownButton<int>(
+            const Spacer(),
+            AppDropdown<int>(
+              label: 'Personagens por página',
               value: controller.currentDisplayLimit,
-              items: controller.availableDisplayLimits
-                  .map(
-                    (size) => DropdownMenuItem(
-                      value: size,
-                      child: Text('$size por página'),
-                    ),
-                  )
-                  .toList(),
+              items: controller.availableDisplayLimits,
+              itemLabelBuilder: (count) => count.toString(),
               onChanged: (value) {
                 if (value != null) {
 

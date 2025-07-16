@@ -2,7 +2,8 @@ enum GenderEnum {
   male('Male'),
   female('Female'),
   genderless('Genderless'),
-  unknown('Unknown');
+  unknown('Unknown'),
+  all('All');
 
   final String genderLabel;
 

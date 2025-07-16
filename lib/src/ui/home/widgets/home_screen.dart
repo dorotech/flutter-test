@@ -62,8 +62,8 @@ class _HomeScreenState extends State<HomeScreen>
                       .charactersListController,
                   formKey: widget.homeViewModel.formKey,
                   searchController: widget.homeViewModel.searchController,
-                  onSearch: widget.homeViewModel.getCharactersWithFilter,
-                  onClearSearchField: widget.homeViewModel.onClearSearchField,
+                  onSearch: widget.homeViewModel.onChangeFilters,
+                  onClearSearchField: widget.homeViewModel.onChangeFilters,
                   favoriteCharactersId: widget.homeViewModel
                       .favoritesCharactersIdsList,
                   onFavorite: (int characterId) {
@@ -76,6 +76,8 @@ class _HomeScreenState extends State<HomeScreen>
                       characterId: characterId,
                     );
                   },
+                  onChangeGenderFilter: widget.homeViewModel.onChangeGenderFilter,
+                  onChangeStatusFilter: widget.homeViewModel.onChangeStatusFilter,
                 ),
                 FavoritesTab(
                   favoriteCharactersState: widget.homeViewModel.favoritesCharactersStatus,

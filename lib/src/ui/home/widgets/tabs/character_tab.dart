@@ -1,7 +1,10 @@
 import 'package:doro_tech/src/design_system/molecules/manual_pagination.dart';
+import 'package:doro_tech/src/domain/enums/gender_enum.dart';
+import 'package:doro_tech/src/domain/enums/status_enum.dart';
 import 'package:doro_tech/src/shared/controllers/manual_pagination_controller.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/molecules/app_dropdown.dart';
 import '../../../../design_system/molecules/characters_card.dart';
 import '../../../../domain/models/character_model.dart';
 import '../../../../shared/utils/validator.dart';
@@ -18,8 +21,12 @@ class CharactersTab extends StatelessWidget {
   final Function(int characterId) onFavorite;
   final Function(int characterId) onUnFavorite;
 
+  final Function(GenderEnum selectedGender) onChangeGenderFilter;
+  final Function(StatusEnum selectedStatus) onChangeStatusFilter;
+
   const CharactersTab({
     required this.charactersListController,
+
     required this.formKey,
     required this.searchController,
     required this.onSearch,
@@ -28,11 +35,18 @@ class CharactersTab extends StatelessWidget {
     required this.favoriteCharactersId,
     required this.onFavorite,
     required this.onUnFavorite,
+
+    required this.onChangeGenderFilter,
+    required this.onChangeStatusFilter,
+
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
+    GenderEnum selectedGender = GenderEnum.all;
+    StatusEnum selectedStatus = StatusEnum.all;
+
     return RefreshIndicator(
       onRefresh: () async {
         charactersListController.reset();
@@ -67,6 +81,38 @@ class CharactersTab extends StatelessWidget {
                       .validate();
                 },
               ),
+            ),
+
+            const SizedBox(height: 16),
+
+            Row(
+              children: [
+                AppDropdown<GenderEnum>(
+                  label: 'Genero',
+                  value: selectedGender,
+                  items: GenderEnum.values,
+                  itemLabelBuilder: (gender) => gender.genderLabel,
+                  onChanged: (newGender) {
+                    if(newGender != null){
+                      selectedGender = newGender;
+                      onChangeGenderFilter(newGender);
+                    }
+                  },
+                ),
+                const SizedBox(width: 16),
+                AppDropdown<StatusEnum>(
+                  label: 'Status',
+                  value: selectedStatus,
+                  items: StatusEnum.values,
+                  itemLabelBuilder: (status) => status.statusLabel,
+                  onChanged: (newStatus) {
+                    if(newStatus != null){
+                      selectedStatus = newStatus;
+                      onChangeStatusFilter(newStatus);
+                    }
+                  },
+                ),
+              ],
             ),
 
             const SizedBox(height: 16),

@@ -6,6 +6,7 @@ import 'package:doro_tech/src/shared/utils/app_error.dart';
 import 'package:result_dart/src/result_dart_base.dart';
 
 import '../../../domain/enums/gender_enum.dart';
+import '../../../domain/enums/status_enum.dart';
 import 'characters_repository.dart';
 
 class CharactersRepositoryImpl implements ICharactersRepository {
@@ -19,11 +20,13 @@ class CharactersRepositoryImpl implements ICharactersRepository {
     required Pagination pagination,
     String? name,
     GenderEnum? gender,
+    StatusEnum? status,
   }) {
     return charactersService.getCharacters(
       pagination: pagination,
       name: name,
       gender: gender,
+      status: status,
     );
   }
 

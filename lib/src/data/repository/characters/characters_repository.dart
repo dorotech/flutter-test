@@ -1,4 +1,5 @@
 import '../../../domain/enums/gender_enum.dart';
+import '../../../domain/enums/status_enum.dart';
 import '../../../domain/models/character_model.dart';
 import '../../../shared/pagination/paginated_response.dart';
 import '../../../shared/pagination/pagination.dart';
@@ -11,6 +12,7 @@ abstract class ICharactersRepository {
     required Pagination pagination,
     String? name,
     GenderEnum? gender,
+    StatusEnum? status,
   });
 
   Future<ResultDart<List<CharacterModel>, AppError>> getFavoriteCharacters({

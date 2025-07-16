@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 enum StatusEnum {
   alive('Alive', Colors.green),
   dead('Dead', Colors.red),
-  unknown('Unknown', Colors.grey);
+  unknown('Unknown', Colors.grey),
+  all('All', Colors.white);
 
   final String statusLabel;
   final Color statusColor;

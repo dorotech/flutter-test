@@ -6,6 +6,7 @@ import 'package:doro_tech/src/shared/utils/app_error.dart';
 import 'package:result_dart/src/result_dart_base.dart';
 
 import '../../../domain/enums/gender_enum.dart';
+import '../../../domain/enums/status_enum.dart';
 import '../../../shared/utils/logger.dart';
 import 'characters_service.dart';
 
@@ -20,6 +21,7 @@ class CharactersServiceImpl implements ICharactersService {
     required Pagination pagination,
     String? name,
     GenderEnum? gender,
+    StatusEnum? status,
   }) async {
     try {
       final Response response = await _dio.get(
@@ -27,7 +29,8 @@ class CharactersServiceImpl implements ICharactersService {
         queryParameters: {
           'page': pagination.page,
           if (name != null && name.isNotEmpty) ...{'name': name},
-          if (gender != null) ...{'gender': gender.genderLabel},
+          if (gender != null && gender != GenderEnum.all) ...{'gender': gender.genderLabel},
+          if (status != null && status != StatusEnum.all) ...{'status': status.statusLabel},
         },
       );
 
