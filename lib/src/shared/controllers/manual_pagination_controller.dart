@@ -9,7 +9,10 @@ class ManualPaginationController<T> {
   final ValueNotifier<PaginationState> paginationState = ValueNotifier(
     PaginationState.loading,
   );
-  final Future<PaginatedResponse<T>?> Function({required Pagination pagination})fetchPage;
+
+  final Future<PaginatedResponse<T>?> Function({required Pagination pagination})
+  fetchPage;
+
   final int itemsPerPage;
   final ValueNotifier<List<T>> currentPageData = ValueNotifier([]);
   PaginatedResponse<T> cachedData;
@@ -17,7 +20,6 @@ class ManualPaginationController<T> {
   late int currentDisplayLimit;
 
   final List<int> availableDisplayLimits;
-
 
   ManualPaginationController({
     required this.itemsPerPage,
@@ -48,31 +50,21 @@ class ManualPaginationController<T> {
   }
 
   void updateCurrentPageData() {
-     if (_isCacheSufficient || !cachedData.pagination.hasMorePages) {
+    if (_isCacheSufficient || !cachedData.pagination.hasMorePages) {
       _updateCurrentPageFromCache();
       return;
     }
 
-    if (cachedData.pagination.hasMorePages) {
-      getData();
-      return;
-    }
-
-    // if(currentPageData.value.length != (cachedData.data.length % (currentPage * currentDisplayLimit))){
-    //   _updateCurrentPageFromCache();
-    // }
+    getData();
   }
 
-  bool get _isCacheSufficient => cachedData.data.length >= currentPage * currentDisplayLimit;
-
+  bool get _isCacheSufficient =>
+      cachedData.data.length >= currentPage * currentDisplayLimit;
 
   void _updateCurrentPageFromCache() {
-      final start = (currentPage - 1) * currentDisplayLimit;
-      final end = (start + currentDisplayLimit).clamp(
-        0,
-        cachedData.data.length,
-      );
-      currentPageData.value = cachedData.data.sublist(start, end);
+    final start = (currentPage - 1) * currentDisplayLimit;
+    final end = (start + currentDisplayLimit).clamp(0, cachedData.data.length);
+    currentPageData.value = cachedData.data.sublist(start, end);
   }
 
   Future<void> reset() async {
@@ -82,7 +74,6 @@ class ManualPaginationController<T> {
     );
     currentPageData.value = [];
     currentPage = 1;
-    paginationState.value = PaginationState.loading;
     getData();
   }
 

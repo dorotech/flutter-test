@@ -12,11 +12,12 @@ class FavoritesServiceImpl implements IFavoritesService {
   FavoritesServiceImpl(this._prefs);
 
   @override
-  Future<ResultDart<bool, AppError>> saveFavorite({required int characterId}) async {
+  Future<ResultDart<bool, AppError>> saveFavoriteId({required int characterId}) async {
     try {
       final List<String> favorites = _prefs.getStringList(_favoritesKey) ?? <String>[];
 
       final String characterIdStr = characterId.toString();
+
       if (!favorites.contains(characterIdStr)) {
         favorites.add(characterIdStr);
         await _prefs.setStringList(_favoritesKey, favorites);
@@ -35,12 +36,12 @@ class FavoritesServiceImpl implements IFavoritesService {
   }
 
   @override
-  Future<ResultDart<bool, AppError>> deleteFavorite({required int characterId}) async {
+  Future<ResultDart<bool, AppError>> deleteFavoriteId({required int characterId}) async {
     try {
-      final List<String> favorites = _prefs.getStringList(_favoritesKey) ?? <String>[];
+      final List<String> favoriteIds = _prefs.getStringList(_favoritesKey) ?? <String>[];
 
-      favorites.remove(characterId.toString());
-      await _prefs.setStringList(_favoritesKey, favorites);
+      favoriteIds.remove(characterId.toString());
+      await _prefs.setStringList(_favoritesKey, favoriteIds);
 
       return const Success(true);
     } catch (e) {
@@ -55,10 +56,10 @@ class FavoritesServiceImpl implements IFavoritesService {
   }
 
   @override
-  Future<ResultDart<List<int>, AppError>> getFavorites() async {
+  Future<ResultDart<List<int>, AppError>> getFavoriteIds() async {
     try {
-      final List<String> favorites = _prefs.getStringList(_favoritesKey) ?? <String>[];
-      final List<int> favoritesInt = favorites.map((e) => int.parse(e)).toList();
+      final List<String> favoriteIds = _prefs.getStringList(_favoritesKey) ?? <String>[];
+      final List<int> favoritesInt = favoriteIds.map((e) => int.parse(e)).toList();
       return Success(favoritesInt);
     } catch (e) {
       Log.error('Erro ao buscar favoritos');
@@ -72,7 +73,7 @@ class FavoritesServiceImpl implements IFavoritesService {
   }
 
   @override
-  Future<ResultDart<bool, AppError>> deleteAllFavorite() async {
+  Future<ResultDart<bool, AppError>> deleteAllFavoriteIds() async {
     try {
       final isRemoved = await _prefs.remove(_favoritesKey);
 

@@ -1,15 +1,12 @@
 import 'package:doro_tech/src/data/repository/characters/characters_repository.dart';
-import 'package:doro_tech/src/shared/controllers/manual_pagination_controller.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/repository/favorites/favorites_repository.dart';
 import '../../../design_system/molecules/dialogs/app_snackbar.dart';
 import '../../../design_system/molecules/dialogs/info_dialog.dart';
-import '../../../domain/enums/gender_enum.dart';
-import '../../../domain/enums/status_enum.dart';
+
 import '../../../domain/models/character_model.dart';
-import '../../../shared/pagination/paginated_response.dart';
-import '../../../shared/pagination/pagination.dart';
+
 import '../../../shared/utils/app_error.dart';
 
 import 'package:result_dart/result_dart.dart';
@@ -20,52 +17,16 @@ class HomeViewModel {
   final ICharactersRepository charactersRepository;
   final IFavoritesRepository favoritesRepository;
 
-  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-  final TextEditingController searchController = TextEditingController();
-
-  late ManualPaginationController<CharacterModel> charactersListController;
-
-  final ValueNotifier<AppState<List<CharacterModel>>> favoritesCharactersStatus =
-      ValueNotifier<AppState<List<CharacterModel>>>(LoadingState());
+  final ValueNotifier<AppState<List<CharacterModel>>>
+  favoritesCharactersStatus = ValueNotifier<AppState<List<CharacterModel>>>(
+    LoadingState(),
+  );
   final List<int> favoritesCharactersIdsList = [];
-
-  PaginatedResponse<CharacterModel>? noFilterCache;
-
-  GenderEnum selectedGender = GenderEnum.all;
-  StatusEnum selectedStatus = StatusEnum.all;
 
   HomeViewModel({
     required this.charactersRepository,
     required this.favoritesRepository,
-  }) {
-    charactersListController = ManualPaginationController<CharacterModel>(
-      itemsPerPage: 20,
-      fetchPage: getCharacters,
-      availableDisplayLimits: [5, 10, 20],
-    );
-  }
-
-  Future<PaginatedResponse<CharacterModel>?> getCharacters({
-    Pagination? pagination,
-  }) async {
-
-    final ResultDart<PaginatedResponse<CharacterModel>, AppError> result =
-        await charactersRepository.getCharacters(
-          pagination: pagination ?? Pagination(),
-          name: searchController.text,
-          gender: selectedGender,
-          status: selectedStatus,
-        );
-
-    result.fold((_) {}, (error) {
-      InfoDialog.show(
-        title: "Erro ao listar personagens",
-        content: error.message,
-      );
-    });
-
-    return result.getOrNull();
-  }
+  });
 
   Future<void> getFavoritesCharacters() async {
     favoritesCharactersStatus.value = LoadingState();
@@ -100,7 +61,7 @@ class HomeViewModel {
 
   Future<void> _getLocalFavoritesCharactersId() async {
     final ResultDart<List<int>, AppError> result = await favoritesRepository
-        .getFavorites();
+        .getFavoriteIds();
 
     result.fold(
       (favoritesCharactersIds) {
@@ -118,7 +79,7 @@ class HomeViewModel {
 
   Future<void> saveLocalFavoriteCharacterId({required int characterId}) async {
     final ResultDart<bool, AppError> result = await favoritesRepository
-        .saveFavorite(characterId: characterId);
+        .saveFavoriteId(characterId: characterId);
 
     result.fold(
       (isSuccess) async {
@@ -138,7 +99,7 @@ class HomeViewModel {
     required int characterId,
   }) async {
     final ResultDart<bool, AppError> result = await favoritesRepository
-        .deleteFavorite(characterId: characterId);
+        .deleteFavoriteId(characterId: characterId);
 
     result.fold(
       (isSuccess) async {
@@ -156,7 +117,7 @@ class HomeViewModel {
 
   Future<void> deleteAllLocalFavoritesCharactersIds() async {
     final ResultDart<bool, AppError> result = await favoritesRepository
-        .deleteAllFavorite();
+        .deleteAllFavoriteIds();
 
     result.fold(
       (isSuccess) async {
@@ -170,30 +131,5 @@ class HomeViewModel {
         );
       },
     );
-  }
-
-  void onChangeGenderFilter (GenderEnum currentSelectedGEnder){
-    selectedGender = currentSelectedGEnder;
-    onChangeFilters();
-  }
-
-  void onChangeStatusFilter (StatusEnum currentSelectedStatus){
-    selectedStatus = currentSelectedStatus;
-    onChangeFilters();
-  }
-
-  void onChangeFilters() {
-    if(searchController.text.isEmpty && selectedGender == GenderEnum.all && selectedStatus == StatusEnum.all){
-      if(noFilterCache != null){
-        charactersListController.cachedData = noFilterCache!;
-        charactersListController.currentPage = 1;
-        noFilterCache = null;
-        charactersListController.updateCurrentPageData();
-      }
-      return;
-    }
-
-    noFilterCache ??= charactersListController.cachedData;
-    charactersListController.reset();
   }
 }

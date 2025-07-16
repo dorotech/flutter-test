@@ -9,22 +9,22 @@ class FavoritesRepositoryImpl implements IFavoritesRepository {
   FavoritesRepositoryImpl({required this.favoritesService});
 
   @override
-  Future<ResultDart<bool, AppError>> saveFavorite({required int characterId}) {
-    return favoritesService.saveFavorite(characterId: characterId);
+  Future<ResultDart<bool, AppError>> saveFavoriteId({required int characterId}) {
+    return favoritesService.saveFavoriteId(characterId: characterId);
   }
 
   @override
-  Future<ResultDart<bool, AppError>> deleteFavorite({required int characterId}) {
-    return favoritesService.deleteFavorite(characterId: characterId);
+  Future<ResultDart<bool, AppError>> deleteFavoriteId({required int characterId}) {
+    return favoritesService.deleteFavoriteId(characterId: characterId);
   }
 
   @override
-  Future<ResultDart<List<int>, AppError>> getFavorites() {
-    return favoritesService.getFavorites();
+  Future<ResultDart<List<int>, AppError>> getFavoriteIds() {
+    return favoritesService.getFavoriteIds();
   }
 
   @override
-  Future<ResultDart<bool, AppError>> deleteAllFavorite() {
-    return favoritesService.deleteAllFavorite();
+  Future<ResultDart<bool, AppError>> deleteAllFavoriteIds() {
+    return favoritesService.deleteAllFavoriteIds();
   }
 }

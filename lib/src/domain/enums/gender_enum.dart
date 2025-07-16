@@ -11,8 +11,7 @@ enum GenderEnum {
 
   static GenderEnum fromString(String? genderLabel) {
     return values.firstWhere(
-      (gender) =>
-          gender.genderLabel.toUpperCase() == genderLabel?.toUpperCase(),
+      (gender) => gender.genderLabel.toUpperCase() == genderLabel?.toUpperCase(),
       orElse: () => unknown,
     );
   }

@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 enum StatusEnum {
@@ -15,8 +13,7 @@ enum StatusEnum {
 
   static StatusEnum fromString(String? statusLabel) {
     return values.firstWhere(
-      (status) =>
-          status.statusLabel.toUpperCase() == statusLabel?.toUpperCase(),
+      (status) => status.statusLabel.toUpperCase() == statusLabel?.toUpperCase(),
       orElse: () => unknown,
     );
   }

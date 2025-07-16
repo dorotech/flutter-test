@@ -93,22 +93,6 @@ class _CharactersCardState extends State<CharactersCard> {
 
                     const SizedBox(height: 12),
 
-                    const Text(
-                      'Type:',
-                      style: TextStyle(
-                        color: Colors.white60,
-                        fontSize: 12,
-                      ),
-                    ),
-                    Text(
-                      widget.characterModel.type,
-                      style: const TextStyle(
-                        color: Colors.white,
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
                     Row(
                       children: [
                         Column(

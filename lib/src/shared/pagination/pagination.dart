@@ -13,23 +13,12 @@ class Pagination {
     this.total,
   });
 
-  factory Pagination.fromJson(Map<String, dynamic> json) {
-    return Pagination(
-      page: json['page'] ?? 0,
-      offset: json['offset'] ?? 0,
-      perPage: json['per_page'] ?? 10,
-      itemsCount: json['items_count'] ?? 0,
-      total: json['total'],
-    );
-  }
-
   bool get hasMorePages {
     if(total != null){
       return (page <= ((total! / perPage).ceil()));
     }
     return itemsCount == perPage;
   }
-
 
   Pagination copyWith({
     int? page,

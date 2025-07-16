@@ -1,7 +1,9 @@
-import 'package:doro_tech/src/ui/home/widgets/tabs/character_tab.dart';
+import 'package:doro_tech/src/ui/home/widgets/tabs/characters_tab.dart';
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 
 import '../viewmodel/home_viewmodel.dart';
+import '../viewmodel/tabs/characters_tab_viewmodel.dart';
 import 'tabs/favorities_tab.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -13,13 +15,14 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen>
-    with SingleTickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+  late final CharactersTabViewModel charactersTabViewModel;
   late TabController _tabController;
 
   @override
   void initState() {
     super.initState();
+    charactersTabViewModel = GetIt.I<CharactersTabViewModel>();
     _tabController = TabController(length: 2, vsync: this);
     widget.homeViewModel.getFavoritesCharacters();
   }
@@ -27,7 +30,6 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void dispose() {
     _tabController.dispose();
-    widget.homeViewModel.charactersListController.dispose();
     widget.homeViewModel.favoritesCharactersStatus.dispose();
     super.dispose();
   }
@@ -58,12 +60,7 @@ class _HomeScreenState extends State<HomeScreen>
               controller: _tabController,
               children: [
                 CharactersTab(
-                  charactersListController: widget.homeViewModel
-                      .charactersListController,
-                  formKey: widget.homeViewModel.formKey,
-                  searchController: widget.homeViewModel.searchController,
-                  onSearch: widget.homeViewModel.onChangeFilters,
-                  onClearSearchField: widget.homeViewModel.onChangeFilters,
+                  charactersTabViewModel: charactersTabViewModel,
                   favoriteCharactersId: widget.homeViewModel
                       .favoritesCharactersIdsList,
                   onFavorite: (int characterId) {
@@ -76,8 +73,6 @@ class _HomeScreenState extends State<HomeScreen>
                       characterId: characterId,
                     );
                   },
-                  onChangeGenderFilter: widget.homeViewModel.onChangeGenderFilter,
-                  onChangeStatusFilter: widget.homeViewModel.onChangeStatusFilter,
                 ),
                 FavoritesTab(
                   favoriteCharactersState: widget.homeViewModel.favoritesCharactersStatus,

@@ -27,10 +27,7 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final CharacterModel character = state.extra as CharacterModel;
 
-        return DetailScreen(
-          detailViewModel: GetIt.I(),
-          character: character,
-        );
+        return DetailScreen(detailViewModel: GetIt.I(), character: character);
       },
     ),
   ],
