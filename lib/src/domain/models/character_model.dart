@@ -1,3 +1,4 @@
+import '../enums/gender_enum.dart';
 import '../enums/status_enum.dart';
 
 class CharacterModel {
@@ -8,7 +9,7 @@ class CharacterModel {
   final String image;
   final String origin;
   final String type;
-  final String gender;
+  final GenderEnum gender;
 
   CharacterModel({
     required this.id,
@@ -26,11 +27,11 @@ class CharacterModel {
       id: json['id'],
       name: json['name'] ?? 'Unknown',
       species: json['species'] ?? 'Unknown',
-      status: StatusEnum.fromString( json['status']),
+      status: StatusEnum.fromString(json['status']),
       image: json['image'],
       origin: json['origin']['name'] ?? 'Unknown',
       type: json['type'] ?? 'Unknown',
-      gender: json['gender'] ?? 'Unknown',
+      gender: GenderEnum.fromString(json['gender']),
     );
   }
 }

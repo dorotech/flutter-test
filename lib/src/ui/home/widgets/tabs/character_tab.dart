@@ -14,12 +14,20 @@ class CharactersTab extends StatelessWidget {
   final VoidCallback onSearch;
   final VoidCallback onClearSearchField;
 
+  final List<int> favoriteCharactersId;
+  final Function(int characterId) onFavorite;
+  final Function(int characterId) onUnFavorite;
+
   const CharactersTab({
     required this.charactersListController,
     required this.formKey,
     required this.searchController,
     required this.onSearch,
     required this.onClearSearchField,
+
+    required this.favoriteCharactersId,
+    required this.onFavorite,
+    required this.onUnFavorite,
     super.key,
   });
 
@@ -53,8 +61,8 @@ class CharactersTab extends StatelessWidget {
                 validator: (value) {
                   return Validator(value)
                       .isNotEmpty(
-                        message: 'Digite o nome do personagem para pesquisar',
-                      )
+                    message: 'Digite o nome do personagem para pesquisar',
+                  )
                       .hasMinimumCharacters(charactersAmount: 2)
                       .validate();
                 },
@@ -67,10 +75,18 @@ class CharactersTab extends StatelessWidget {
               flex: 15,
               child: ManualPagination<CharacterModel>(
                 controller: charactersListController,
-                maxColumns: 2,
-                availableDisplayLimits: [5, 10, 20],
                 itemBuilder: (context, value) {
-                  return CharactersCard(characterModel: value);
+                  return CharactersCard(
+                    characterModel: value,
+                    isFavorite: favoriteCharactersId.contains(value.id),
+                    onTapIcon: (bool favorite) {
+                      if (favorite) {
+                        onFavorite(value.id);
+                        return;
+                      }
+                      onUnFavorite(value.id);
+                    },
+                  );
                 },
               ),
             ),

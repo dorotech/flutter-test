@@ -21,12 +21,14 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    widget.homeViewModel.getFavoritesCharacters();
   }
 
   @override
   void dispose() {
     _tabController.dispose();
     widget.homeViewModel.charactersListController.dispose();
+    widget.homeViewModel.favoritesCharactersStatus.dispose();
     super.dispose();
   }
 
@@ -56,13 +58,34 @@ class _HomeScreenState extends State<HomeScreen>
               controller: _tabController,
               children: [
                 CharactersTab(
-                  charactersListController: widget.homeViewModel.charactersListController,
+                  charactersListController: widget.homeViewModel
+                      .charactersListController,
                   formKey: widget.homeViewModel.formKey,
                   searchController: widget.homeViewModel.searchController,
-                  onSearch: widget.homeViewModel.getCharacters,
+                  onSearch: widget.homeViewModel.getCharactersWithFilter,
                   onClearSearchField: widget.homeViewModel.onClearSearchField,
+                  favoriteCharactersId: widget.homeViewModel
+                      .favoritesCharactersIdsList,
+                  onFavorite: (int characterId) {
+                    widget.homeViewModel.saveLocalFavoriteCharacterId(
+                      characterId: characterId,
+                    );
+                  },
+                  onUnFavorite: (int characterId) {
+                    widget.homeViewModel.deleteLocalFavoriteCharacterId(
+                      characterId: characterId,
+                    );
+                  },
                 ),
-                FavoritesTab(),
+                FavoritesTab(
+                  favoriteCharactersState: widget.homeViewModel.favoritesCharactersStatus,
+                  onUnFavorite: (int characterId) {
+                    widget.homeViewModel.deleteLocalFavoriteCharacterId(
+                      characterId: characterId,
+                    );
+                  },
+                  removeAllFavorites: widget.homeViewModel.deleteAllLocalFavoritesCharactersIds,
+                ),
               ],
             ),
           ),

@@ -6,7 +6,7 @@ class Pagination {
   final int? total;
 
   Pagination({
-    this.page = 0,
+    this.page = 1,
     this.offset = 0,
     this.perPage = 10,
     this.itemsCount = 0,

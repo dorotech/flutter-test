@@ -16,13 +16,18 @@ class ManualPaginationController<T> {
   int currentPage = 1;
   late int currentDisplayLimit;
 
+  final List<int> availableDisplayLimits;
+
+
   ManualPaginationController({
     required this.itemsPerPage,
     required this.fetchPage,
+    this.availableDisplayLimits = const [5, 10, 20],
   }) : cachedData = PaginatedResponse(
          pagination: Pagination(perPage: itemsPerPage),
          data: [],
        ) {
+    currentDisplayLimit = availableDisplayLimits.last;
     getData();
   }
 
@@ -43,17 +48,22 @@ class ManualPaginationController<T> {
   }
 
   void updateCurrentPageData() {
-    if (_isCacheSufficient) {
+     if (_isCacheSufficient || !cachedData.pagination.hasMorePages) {
       _updateCurrentPageFromCache();
       return;
     }
 
     if (cachedData.pagination.hasMorePages) {
       getData();
+      return;
     }
+
+    // if(currentPageData.value.length != (cachedData.data.length % (currentPage * currentDisplayLimit))){
+    //   _updateCurrentPageFromCache();
+    // }
   }
 
-  bool get _isCacheSufficient => cachedData.data.length > currentPage * currentDisplayLimit;
+  bool get _isCacheSufficient => cachedData.data.length >= currentPage * currentDisplayLimit;
 
 
   void _updateCurrentPageFromCache() {
@@ -70,6 +80,8 @@ class ManualPaginationController<T> {
       pagination: Pagination(perPage: itemsPerPage),
       data: [],
     );
+    currentPageData.value = [];
+    currentPage = 1;
     paginationState.value = PaginationState.loading;
     getData();
   }

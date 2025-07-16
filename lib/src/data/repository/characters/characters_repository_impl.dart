@@ -5,6 +5,7 @@ import 'package:doro_tech/src/shared/pagination/pagination.dart';
 import 'package:doro_tech/src/shared/utils/app_error.dart';
 import 'package:result_dart/src/result_dart_base.dart';
 
+import '../../../domain/enums/gender_enum.dart';
 import 'characters_repository.dart';
 
 class CharactersRepositoryImpl implements ICharactersRepository {
@@ -14,7 +15,24 @@ class CharactersRepositoryImpl implements ICharactersRepository {
 
   @override
   Future<ResultDart<PaginatedResponse<CharacterModel>, AppError>>
-  getCharacters({required Pagination pagination}) {
-    return charactersService.getCharacters(pagination: pagination);
+  getCharacters({
+    required Pagination pagination,
+    String? name,
+    GenderEnum? gender,
+  }) {
+    return charactersService.getCharacters(
+      pagination: pagination,
+      name: name,
+      gender: gender,
+    );
+  }
+
+  @override
+  Future<ResultDart<List<CharacterModel>, AppError>> getFavoriteCharacters({
+    required List<int> charactersIds,
+  }) {
+    return charactersService.getFavoriteCharacters(
+      charactersIds: charactersIds,
+    );
   }
 }

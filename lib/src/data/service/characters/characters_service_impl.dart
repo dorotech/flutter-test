@@ -5,6 +5,7 @@ import 'package:doro_tech/src/shared/pagination/pagination.dart';
 import 'package:doro_tech/src/shared/utils/app_error.dart';
 import 'package:result_dart/src/result_dart_base.dart';
 
+import '../../../domain/enums/gender_enum.dart';
 import '../../../shared/utils/logger.dart';
 import 'characters_service.dart';
 
@@ -15,21 +16,26 @@ class CharactersServiceImpl implements ICharactersService {
 
   @override
   Future<ResultDart<PaginatedResponse<CharacterModel>, AppError>>
-  getCharacters({required Pagination pagination}) async {
+  getCharacters({
+    required Pagination pagination,
+    String? name,
+    GenderEnum? gender,
+  }) async {
     try {
       final Response response = await _dio.get(
         'https://rickandmortyapi.com/api/character',
         queryParameters: {
           'page': pagination.page,
+          if (name != null && name.isNotEmpty) ...{'name': name},
+          if (gender != null) ...{'gender': gender.genderLabel},
         },
       );
 
       if (response.statusCode == 200) {
-        final List<CharacterModel> characters = (response.data['results'] as List).map((
-          character,
-        ) {
-          return CharacterModel.fromJson(character);
-        }).toList();
+        final List<CharacterModel> characters =
+            (response.data['results'] as List).map((character) {
+              return CharacterModel.fromJson(character);
+            }).toList();
 
         return Success(
           PaginatedResponse(
@@ -49,6 +55,52 @@ class CharactersServiceImpl implements ICharactersService {
         AppError(
           message:
               "Erro ao listar personagens. Server error: ${response.statusMessage}",
+          type: AppErrorType.server,
+        ),
+      );
+    } on DioException catch (e) {
+      Log.error("Erro de rede Dio: ${e.message}");
+      return Failure(
+        AppError(
+          message: "Erro de rede Dio: ${e.message}",
+          type: AppErrorType.network,
+        ),
+      );
+    } catch (e) {
+      Log.error("Erro inesperado: $e");
+      return Failure(
+        AppError(message: "Erro inesperado: $e", type: AppErrorType.local),
+      );
+    }
+  }
+
+  @override
+  Future<ResultDart<List<CharacterModel>, AppError>> getFavoriteCharacters({
+    required List<int> charactersIds,
+  }) async {
+    try {
+      final Response response = await _dio.get(
+        'https://rickandmortyapi.com/api/character/$charactersIds',
+      );
+
+      if (response.statusCode == 200) {
+        final List<CharacterModel> characters = (response.data as List).map((
+          character,
+        ) {
+          return CharacterModel.fromJson(character);
+        }).toList();
+
+        return Success(characters);
+      }
+
+      Log.error(
+        "Erro ao listar personagens favoritos. Server error: ${response.statusMessage}",
+      );
+
+      return Failure(
+        AppError(
+          message:
+              "Erro ao listar personagens favoritos. Server error: ${response.statusMessage}",
           type: AppErrorType.server,
         ),
       );

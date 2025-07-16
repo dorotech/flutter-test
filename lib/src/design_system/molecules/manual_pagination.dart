@@ -5,18 +5,12 @@ import '../../shared/controllers/manual_pagination_controller.dart';
 class ManualPagination<T> extends StatelessWidget {
   final ManualPaginationController<T> controller;
   final Widget Function(BuildContext, T) itemBuilder;
-  final List<int> availableDisplayLimits;
-  final int? maxColumns;
 
-  ManualPagination({
+  const ManualPagination({
     super.key,
     required this.controller,
     required this.itemBuilder,
-    this.availableDisplayLimits = const [5, 10, 20],
-    this.maxColumns,
-  }) {
-    controller.currentDisplayLimit = availableDisplayLimits.last;
-  }
+  });
 
   int get currentPagesAmount => (controller.cachedData.pagination.total! / controller.currentDisplayLimit).ceil();
 
@@ -54,7 +48,7 @@ class ManualPagination<T> extends StatelessWidget {
                       if (columns < 1) columns = 1;
 
                       final double itemWidth =
-                          maxWidth / columns - 8; // - spacing opcional
+                          maxWidth / columns - 8;
 
                       return Wrap(
                         spacing: 8,
@@ -110,10 +104,10 @@ class ManualPagination<T> extends StatelessWidget {
                 : null,
           ),
           const SizedBox(width: 16),
-          if (availableDisplayLimits.length > 1) ...{
+          if (controller.availableDisplayLimits.length > 1) ...{
             DropdownButton<int>(
               value: controller.currentDisplayLimit,
-              items: availableDisplayLimits
+              items: controller.availableDisplayLimits
                   .map(
                     (size) => DropdownMenuItem(
                       value: size,
@@ -123,6 +117,11 @@ class ManualPagination<T> extends StatelessWidget {
                   .toList(),
               onChanged: (value) {
                 if (value != null) {
+
+                  final currentIndex = (controller.currentPage - 1) * controller.currentDisplayLimit;
+                  final newCurrentPage = (currentIndex ~/ value) + 1;
+                  controller.currentPage = newCurrentPage;
+
                   controller.currentDisplayLimit = value;
                   controller.updateCurrentPageData();
                 }
