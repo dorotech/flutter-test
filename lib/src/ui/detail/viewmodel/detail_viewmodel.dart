@@ -12,21 +12,21 @@ class DetailViewModel {
 
   DetailViewModel({required this.episodesRepository});
 
-  final ValueNotifier<AppState<List<EpisodeModel>>> episodesStatus =
+  final ValueNotifier<AppState<List<EpisodeModel>>> episodesState =
       ValueNotifier<AppState<List<EpisodeModel>>>(LoadingState());
 
   Future<void> getEpisodes({required List<int> episodesIds}) async {
-    episodesStatus.value = LoadingState();
+    episodesState.value = LoadingState();
 
     final ResultDart<List<EpisodeModel>, AppError> result =
         await episodesRepository.getEpisodesByIds(episodesIds: episodesIds);
 
     result.fold(
       (episodes) {
-        episodesStatus.value = SuccessState(data: episodes);
+        episodesState.value = SuccessState(data: episodes);
       },
       (error) {
-        episodesStatus.value = ErrorState(message: error.message);
+        episodesState.value = ErrorState(message: error.message);
         InfoDialog.show(
           title: "Erro ao consultar episódios",
           content: error.message,

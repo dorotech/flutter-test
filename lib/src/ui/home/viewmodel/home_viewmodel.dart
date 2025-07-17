@@ -1,6 +1,8 @@
 import 'package:doro_tech/src/data/repository/characters/characters_repository.dart';
+import 'package:doro_tech/src/data/repository/theme/theme_repository.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../main.dart';
 import '../../../data/repository/favorites/favorites_repository.dart';
 import '../../../design_system/molecules/dialogs/app_snackbar.dart';
 import '../../../design_system/molecules/dialogs/info_dialog.dart';
@@ -16,9 +18,10 @@ import '../../../shared/utils/app_state.dart';
 class HomeViewModel {
   final ICharactersRepository charactersRepository;
   final IFavoritesRepository favoritesRepository;
+  final IThemeRepository themeRepository;
 
   final ValueNotifier<AppState<List<CharacterModel>>>
-  favoritesCharactersStatus = ValueNotifier<AppState<List<CharacterModel>>>(
+  favoritesCharactersState = ValueNotifier<AppState<List<CharacterModel>>>(
     LoadingState(),
   );
   final List<int> favoritesCharactersIdsList = [];
@@ -26,15 +29,16 @@ class HomeViewModel {
   HomeViewModel({
     required this.charactersRepository,
     required this.favoritesRepository,
+    required this.themeRepository,
   });
 
   Future<void> getFavoritesCharacters() async {
-    favoritesCharactersStatus.value = LoadingState();
+    favoritesCharactersState.value = LoadingState();
 
     await _getLocalFavoritesCharactersId();
 
     if (favoritesCharactersIdsList.isEmpty) {
-      favoritesCharactersStatus.value = SuccessState(data: []);
+      favoritesCharactersState.value = SuccessState(data: []);
       return;
     }
 
@@ -45,12 +49,12 @@ class HomeViewModel {
 
     result.fold(
       (favoriteCharacters) {
-        favoritesCharactersStatus.value = SuccessState(
+        favoritesCharactersState.value = SuccessState(
           data: favoriteCharacters,
         );
       },
       (error) {
-        favoritesCharactersStatus.value = ErrorState(message: error.message);
+        favoritesCharactersState.value = ErrorState(message: error.message);
         InfoDialog.show(
           title: "Erro ao consultar personagens favoritos",
           content: error.message,
@@ -131,5 +135,18 @@ class HomeViewModel {
         );
       },
     );
+  }
+
+  void changeThemeMode() {
+    final newThemeMode = themeNotifier.value == ThemeMode.light
+        ? ThemeMode.dark
+        : ThemeMode.light;
+
+    themeNotifier.value = newThemeMode;
+    saveThemeMode(theme: newThemeMode);
+  }
+
+  Future<void> saveThemeMode({required ThemeMode theme}) async {
+    await themeRepository.saveThemeMode(theme);
   }
 }

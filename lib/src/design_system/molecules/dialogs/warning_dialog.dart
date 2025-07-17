@@ -23,15 +23,25 @@ abstract class WarningDialog {
       barrierDismissible: false,
       builder: (context) {
         return AlertDialog(
-          title: Text(title),
-          content: Text(content),
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          title: Text(
+            title,
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+          ),
+          content: Text(
+            content,
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+          ),
           actions: [
             TextButton(
               onPressed: () {
                 _isAlreadyShowing = false;
                 Navigator.of(context).pop();
               },
-              child: Text(cancelText),
+              child: Text(
+                cancelText,
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+              ),
             ),
             TextButton(
               onPressed: () {
@@ -39,7 +49,10 @@ abstract class WarningDialog {
                 Navigator.of(context).pop();
                 onConfirm();
               },
-              child: Text(confirmText),
+              child: Text(
+                confirmText,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
             ),
           ],
         );

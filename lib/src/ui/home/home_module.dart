@@ -8,6 +8,7 @@ class HomeModule {
       () => HomeViewModel(
         charactersRepository: GetIt.I(),
         favoritesRepository: GetIt.I(),
+        themeRepository: GetIt.I(),
       ),
     );
 

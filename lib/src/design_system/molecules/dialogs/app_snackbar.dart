@@ -14,7 +14,11 @@ abstract class AppSnackBar {
       ..removeCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          content: Text(
+            message,
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+          ),
           duration: duration,
         ),
       );

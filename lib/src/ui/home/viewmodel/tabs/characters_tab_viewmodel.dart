@@ -69,19 +69,25 @@ class CharactersTabViewModel {
   }
 
   void onChangeFilters() {
-    if (searchController.text.isEmpty &&
+    final isNoFilter = searchController.text.isEmpty &&
         selectedGender == GenderEnum.all &&
-        selectedStatus == StatusEnum.all) {
+        selectedStatus == StatusEnum.all;
+
+    if (isNoFilter) {
       if (noFilterCache != null) {
-        charactersListController.cachedData = noFilterCache!;
-        charactersListController.currentPage = 1;
+        charactersListController
+          ..cachedData = noFilterCache!
+          ..currentPage = 1
+          ..updateCurrentPageData();
         noFilterCache = null;
-        charactersListController.updateCurrentPageData();
       }
       return;
     }
 
-    noFilterCache ??= charactersListController.cachedData;
+    if(charactersListController.cachedData.data.isNotEmpty){
+      noFilterCache ??= charactersListController.cachedData;
+    }
+
     charactersListController.reset();
   }
 }

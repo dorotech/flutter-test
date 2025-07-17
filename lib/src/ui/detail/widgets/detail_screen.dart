@@ -31,28 +31,19 @@ class _DetailScreenState extends State<DetailScreen> {
 
   @override
   void dispose() {
-    widget.detailViewModel.episodesStatus.dispose();
+    widget.detailViewModel.episodesState.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF2C2F33),
-      appBar: AppBar(
-        title: const Text(
-          'Detalhes do Personagem',
-          style: TextStyle(color: Colors.white),
-        ),
-        backgroundColor: const Color(0xFF2C2F33),
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
+      appBar: AppBar(title: const Text('Detalhes do Personagem')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Hero image
             Hero(
               tag: 'character_image_${widget.character.id}',
               child: CircleAvatar(
@@ -60,22 +51,17 @@ class _DetailScreenState extends State<DetailScreen> {
                 backgroundImage: NetworkImage(widget.character.image),
               ),
             ),
+
             const SizedBox(height: 16),
 
-            // Nome e status
-            Text(
-              widget.character.name,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            Text(widget.character.name),
+
             const SizedBox(height: 8),
+
             _buildStatusBadge(widget.character.status),
 
             const SizedBox(height: 24),
 
-            // Detalhes básicos
             _buildDetailCard([
               _buildDetailRow(
                 Icons.category,
@@ -97,9 +83,8 @@ class _DetailScreenState extends State<DetailScreen> {
 
             const SizedBox(height: 24),
 
-            // Episódios
             _buildEpisodesSection(
-              episodesState: widget.detailViewModel.episodesStatus,
+              episodesState: widget.detailViewModel.episodesState,
             ),
           ],
         ),
@@ -111,13 +96,12 @@ class _DetailScreenState extends State<DetailScreen> {
     return Chip(
       label: Text(status.statusLabel),
       backgroundColor: status.statusColor,
-      labelStyle: const TextStyle(color: Colors.white),
     );
   }
 
   Widget _buildDetailCard(List<Widget> rows) {
     return Card(
-      color: const Color(0xFF3C3E44),
+      color: Theme.of(context).colorScheme.secondary,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -131,21 +115,24 @@ class _DetailScreenState extends State<DetailScreen> {
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
         children: [
-          Icon(icon, color: Colors.white, size: 20),
+          Icon(icon, size: 20, color: Theme.of(context).colorScheme.onSecondary),
           const SizedBox(width: 12),
           Expanded(
             child: RichText(
               text: TextSpan(
-                style: const TextStyle(color: Colors.white),
                 children: [
                   TextSpan(
                     text: '$label: ',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white70,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSecondary,
                     ),
                   ),
-                  TextSpan(text: value),
+                  TextSpan(
+                    text: value,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -185,7 +172,7 @@ class _DetailScreenState extends State<DetailScreen> {
             height: MediaQuery.of(context).size.height * 0.5,
             child: const Center(
               child: Text(
-                "Nenhum favorito encontrado",
+                "Nenhuma informação sobre episódios encontrada",
                 textAlign: TextAlign.center,
               ),
             ),
@@ -199,13 +186,11 @@ class _DetailScreenState extends State<DetailScreen> {
           children: [
             Text(
               'Episódios em que apareceu',
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(color: Colors.white),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             ),
             const SizedBox(height: 12),
             Card(
-              color: const Color(0xFF3C3E44),
+              color: Theme.of(context).colorScheme.secondary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -217,9 +202,12 @@ class _DetailScreenState extends State<DetailScreen> {
                   return ListTile(
                     title: Text(
                       '${episodes[index].episode} - ${episodes[index].name}',
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),
                     ),
-                    leading: const Icon(Icons.tv, color: Colors.white),
+                    leading: Icon(
+                      Icons.tv,
+                      color: Theme.of(context).colorScheme.onSecondary,
+                    ),
                   );
                 },
               ),

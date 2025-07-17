@@ -17,15 +17,25 @@ abstract class InfoDialog {
       barrierDismissible: false,
       builder: (context) {
         return AlertDialog(
-          title: Text(title),
-          content: Text(content),
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          title: Text(
+            title,
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+          ),
+          content: Text(
+            content,
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+          ),
           actions: [
             TextButton(
               onPressed: () {
                 _isAlreadyShowing = false;
                 Navigator.of(context).pop();
               },
-              child: Text('Ok'),
+              child: Text(
+                'Ok',
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+              ),
             ),
           ],
         );

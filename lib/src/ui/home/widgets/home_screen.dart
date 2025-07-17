@@ -30,7 +30,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   void dispose() {
     _tabController.dispose();
-    widget.homeViewModel.favoritesCharactersStatus.dispose();
+    widget.homeViewModel.favoritesCharactersState.dispose();
     super.dispose();
   }
 
@@ -39,20 +39,29 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return Scaffold(
       appBar: AppBar(
         title: const Text('DoroTech'),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.brightness_6),
+            onPressed: widget.homeViewModel.changeThemeMode
+          ),
+          const SizedBox(width: 20),
+        ],
       ),
       body: Column(
         children: [
-          TabBar(
-            controller: _tabController,
-            indicatorColor: Colors.white,
-            labelColor: Colors.black,
-            unselectedLabelColor: Colors.grey.withOpacity(.5),
-            tabs: const [
-              Tab(icon: Icon(Icons.monetization_on), text: 'Personagens'),
-              Tab(icon: Icon(Icons.favorite), text: 'Favoritos'),
-            ],
+          Container(
+            color: Theme.of(context).colorScheme.surface,
+            child: TabBar(
+              controller: _tabController,
+              dividerColor: Theme.of(context).colorScheme.onSurface.withAlpha(51),
+              labelColor: Theme.of(context).colorScheme.onSurface,
+              unselectedLabelColor: Theme.of(context).colorScheme.onSurface.withAlpha(51),
+              tabs: const [
+                Tab(icon: Icon(Icons.people_alt), text: 'Personagens'),
+                Tab(icon: Icon(Icons.favorite), text: 'Favoritos'),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           Expanded(
@@ -75,13 +84,14 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   },
                 ),
                 FavoritesTab(
-                  favoriteCharactersState: widget.homeViewModel.favoritesCharactersStatus,
+                  favoriteCharactersState: widget.homeViewModel.favoritesCharactersState,
                   onUnFavorite: (int characterId) {
                     widget.homeViewModel.deleteLocalFavoriteCharacterId(
                       characterId: characterId,
                     );
                   },
                   removeAllFavorites: widget.homeViewModel.deleteAllLocalFavoritesCharactersIds,
+                  onRefresh: () => widget.homeViewModel.getFavoritesCharacters(),
                 ),
               ],
             ),

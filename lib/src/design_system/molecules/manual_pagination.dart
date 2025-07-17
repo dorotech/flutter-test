@@ -13,8 +13,6 @@ class ManualPagination<T> extends StatelessWidget {
     required this.itemBuilder,
   });
 
-  int get currentPagesAmount => (controller.cachedData.pagination.total! / controller.currentDisplayLimit).ceil();
-
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<PaginationState>(
@@ -26,47 +24,68 @@ class ManualPagination<T> extends StatelessWidget {
         }
 
         if (state == PaginationState.error) {
-          return const Center(child: Text("Ops! Algo deu errado."));
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight,
+                  ),
+                  child: Center(
+                    child: Text("Ops! Algo deu errado."),
+                  ),
+                ),
+              );
+            },
+          );
         }
 
         if (state == PaginationState.success &&
             controller.currentPageData.value.isEmpty) {
-          return const Center(child: Text("Nada encontrado"));
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight,
+                  ),
+                  child: Center(
+                    child: Text("Nada encontrado"),
+                  ),
+                ),
+              );
+            },
+          );
         }
 
         return ValueListenableBuilder(
           valueListenable: controller.currentPageData,
           builder: (_, data, __) {
-            return SingleChildScrollView(
-              child: Column(
-                children: [
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final maxWidth = constraints.maxWidth;
-                      const double itemMinWidth = 500;
-
-                      int columns = (maxWidth / itemMinWidth).floor();
-                      if (columns < 1) columns = 1;
-
-                      final double itemWidth =
-                          maxWidth / columns - 8;
-
-                      return Wrap(
+            return Column(
+              children: [
+                Expanded(
+                  child: ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: data.map((item) {
                           return SizedBox(
-                            width: itemWidth,
-                            height: 250,
+                            width: 400,
+                            height: 150,
                             child: itemBuilder(context, item),
                           );
                         }).toList(),
-                      );
-                    },
+                      ),
+                    ),
                   ),
-                  _buildFooter(context),
-                ],
-              ),
+                ),
+                _buildFooter(context),
+              ],
             );
           },
         );
@@ -75,55 +94,46 @@ class ManualPagination<T> extends StatelessWidget {
   }
 
   Widget _buildFooter(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
+    return Container(
+      color: Theme.of(context).colorScheme.secondary,
+      margin: EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text('Página ${controller.currentPage} '),
-          if (controller.cachedData.pagination.total != null) ...{
-            Text(
-              'de $currentPagesAmount',
-            ),
-          },
-          const Spacer(),
-          IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: controller.currentPage > 1
-                ? () {
-                    controller.currentPage--;
-                    controller.updateCurrentPageData();
-                  }
-                : null,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Pág. ${controller.currentPage} '),
+              if (controller.cachedData.pagination.total != null)
+                Text('de ${controller.currentPagesAmount}'),
+            ],
           ),
-          IconButton(
-            icon: const Icon(Icons.arrow_forward),
-            onPressed: controller.currentPage < currentPagesAmount
-                ? () {
-                    controller.currentPage++;
-                    controller.updateCurrentPageData();
-                  }
-                : null,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: controller.onTapBack
+              ),
+              IconButton(
+                icon: const Icon(Icons.arrow_forward),
+                onPressed:controller.onTapForward,
+              ),
+            ],
           ),
-          if (controller.availableDisplayLimits.length > 1) ...{
-            const Spacer(),
-            AppDropdown<int>(
-              label: 'Personagens por página',
-              value: controller.currentDisplayLimit,
-              items: controller.availableDisplayLimits,
-              itemLabelBuilder: (count) => count.toString(),
-              onChanged: (value) {
-                if (value != null) {
-
-                  final currentIndex = (controller.currentPage - 1) * controller.currentDisplayLimit;
-                  final newCurrentPage = (currentIndex ~/ value) + 1;
-                  controller.currentPage = newCurrentPage;
-
-                  controller.currentDisplayLimit = value;
-                  controller.updateCurrentPageData();
-                }
-              },
+          if (controller.availableDisplayLimits.length > 1)
+            Row(
+              children: [
+                Text('Itens/pág. '),
+                AppDropdown<int>(
+                  value: controller.currentDisplayLimit,
+                  items: controller.availableDisplayLimits,
+                  itemLabelBuilder: (count) => count.toString(),
+                  onChanged: controller.onChangeItemsPerPage,
+                ),
+              ],
             ),
-          },
         ],
       ),
     );

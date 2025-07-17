@@ -2,18 +2,17 @@ import 'package:flutter/material.dart';
 import '../../domain/models/character_model.dart';
 import 'dialogs/warning_dialog.dart';
 
-//TODO: Analisar como deixar construtor const sem quebrar o "isFavorite"
 class CharactersCard extends StatefulWidget {
   final CharacterModel characterModel;
-  final Function(bool isFavorite) onTapIcon;
-  final VoidCallback onTap;
-  bool isFavorite;
+  final Function(bool isFavorite) onTapFavoriteIcon;
+  final VoidCallback onTapCard;
+  final bool isFavorite;
 
-  CharactersCard({
+  const CharactersCard({
     required this.characterModel,
-    required this.onTapIcon,
+    required this.onTapFavoriteIcon,
     required this.isFavorite,
-    required this.onTap,
+    required this.onTapCard,
     super.key,
   });
 
@@ -22,24 +21,34 @@ class CharactersCard extends StatefulWidget {
 }
 
 class _CharactersCardState extends State<CharactersCard> {
+  late bool isFavorite;
+
+  @override
+  void initState() {
+    isFavorite = widget.isFavorite;
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: widget.onTap,
+      onTap: widget.onTapCard,
       child: Card(
-        color: const Color(0xFF2C2F33),
+        color: Theme.of(context).colorScheme.secondary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  widget.characterModel.image,
-                  fit: BoxFit.cover,
+              Hero(
+                tag: 'character_image_${widget.characterModel.id}',
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    widget.characterModel.image,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
               const SizedBox(width: 16),
@@ -49,8 +58,8 @@ class _CharactersCardState extends State<CharactersCard> {
                   children: [
                     Text(
                       widget.characterModel.name,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSecondary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -59,90 +68,54 @@ class _CharactersCardState extends State<CharactersCard> {
                     const SizedBox(height: 4),
 
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.circle,
-                          color: widget.characterModel.status.statusColor,
-                          size: 10,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          '${widget.characterModel.status.statusLabel} - ${widget.characterModel.species}',
-                          style: const TextStyle(
-                            color: Colors.white70,
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5),
+                          child: Icon(
+                            Icons.circle,
+                            color: widget.characterModel.status.statusColor,
+                            size: 10,
                           ),
                         ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    const Text(
-                      'Origin:',
-                      style: TextStyle(
-                        color: Colors.white60,
-                        fontSize: 12,
-                      ),
-                    ),
-                    Text(
-                      widget.characterModel.origin,
-                      style: const TextStyle(
-                        color: Colors.white,
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    Row(
-                      children: [
-                        Column(
-                          children: [
-                            const Text(
-                              'Gender:',
-                              style: TextStyle(
-                                color: Colors.white60,
-                                fontSize: 12,
-                              ),
-                            ),
-                            Text(
-                              widget.characterModel.gender.genderLabel,
-                              style: const TextStyle(
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const Spacer(),
-                        GestureDetector(
-                          onTap: () {
-                            if (widget.isFavorite) {
-                              WarningDialog.show(
-                                title: 'Remover dos favoritos',
-                                content:
-                                'Deseja remover ${widget.characterModel.name} dos favoritos?',
-                                onConfirm: () {
-                                  setState(() {
-                                    widget.isFavorite = !widget.isFavorite;
-                                    widget.onTapIcon(widget.isFavorite);
-                                  });
-                                },
-                              );
-                            } else {
-                              setState(() {
-                                widget.isFavorite = !widget.isFavorite;
-                                widget.onTapIcon(widget.isFavorite);
-                              });
-                            }
-                          },
-                          child: Icon(
-                            size: 35,
-                            widget.isFavorite ? Icons.favorite : Icons.favorite_border,
-                            color: widget.isFavorite ? Colors.red : null,
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            '${widget.characterModel.status.statusLabel} - ${widget.characterModel.species}',
+                            style: TextStyle(color: Theme.of(context).colorScheme.onSecondary),
                           ),
                         ),
                       ],
                     ),
                   ],
+                ),
+              ),
+
+              GestureDetector(
+                onTap: () {
+                  if (isFavorite) {
+                    WarningDialog.show(
+                      title: 'Remover dos favoritos',
+                      content:
+                          'Deseja remover ${widget.characterModel.name} dos favoritos?',
+                      onConfirm: () {
+                        setState(() {
+                          isFavorite = !isFavorite;
+                          widget.onTapFavoriteIcon(isFavorite);
+                        });
+                      },
+                    );
+                  } else {
+                    setState(() {
+                      isFavorite = !isFavorite;
+                      widget.onTapFavoriteIcon(isFavorite);
+                    });
+                  }
+                },
+                child: Icon(
+                  size: 35,
+                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  color: isFavorite ? Theme.of(context).colorScheme.error : null,
                 ),
               ),
             ],

@@ -33,96 +33,115 @@ class CharactersTab extends StatelessWidget {
       onRefresh: () async {
         charactersTabViewModel.charactersListController.reset();
       },
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          children: [
-            Form(
-              key: charactersTabViewModel.formKey,
-              child: TextFormField(
-                controller: charactersTabViewModel.searchController,
-                onEditingComplete: charactersTabViewModel.onChangeFilters,
-                onChanged: (value) {
-                  if (value.isEmpty) {
-                    charactersTabViewModel.onChangeFilters();
-                  }
-                },
-                decoration: InputDecoration(
-                  hintText: 'Pesquisar personagens...',
-                  prefixIcon: const Icon(Icons.search),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                validator: (value) {
-                  return Validator(value)
-                      .isNotEmpty(
-                        message: 'Digite o nome do personagem para pesquisar',
-                      )
-                      .hasMinimumCharacters(charactersAmount: 2)
-                      .validate();
-                },
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            Row(
+      child: Column(
+        children: [
+          Container(
+            color: Theme.of(context).colorScheme.secondary,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
               children: [
-                AppDropdown<GenderEnum>(
-                  label: 'Genero',
-                  value: charactersTabViewModel.selectedGender,
-                  items: GenderEnum.values,
-                  itemLabelBuilder: (gender) => gender.genderLabel,
-                  onChanged: (newGender) {
-                    if (newGender != null) {
-                      charactersTabViewModel.selectedGender = newGender;
-                      charactersTabViewModel.onChangeGenderFilter(newGender);
-                    }
-                  },
-                ),
-                const SizedBox(width: 16),
-                AppDropdown<StatusEnum>(
-                  label: 'Status',
-                  value: charactersTabViewModel.selectedStatus,
-                  items: StatusEnum.values,
-                  itemLabelBuilder: (status) => status.statusLabel,
-                  onChanged: (newStatus) {
-                    if (newStatus != null) {
-                      charactersTabViewModel.selectedStatus = newStatus;
-                      charactersTabViewModel.onChangeStatusFilter(newStatus);
-                    }
-                  },
-                ),
+                _searchBarForm(context),
+
+                const SizedBox(height: 16),
+
+                _filtersRow(),
               ],
             ),
+          ),
 
-            const SizedBox(height: 16),
+          const SizedBox(height: 16),
 
-            Expanded(
-              flex: 15,
-              child: ManualPagination<CharacterModel>(
-                controller: charactersTabViewModel.charactersListController,
-                itemBuilder: (context, character) {
-                  return CharactersCard(
-                    characterModel: character,
-                    isFavorite: favoriteCharactersId.contains(character.id),
-                    onTapIcon: (bool favorite) {
-                      if (favorite) {
-                        onFavorite(character.id);
-                        return;
-                      }
-                      onUnFavorite(character.id);
-                    },
-                    onTap: () {
-                      context.push(Routes.detail.path, extra: character);
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
+          _charactersList(),
+        ],
+      ),
+    );
+  }
+
+  Widget _searchBarForm(BuildContext context) {
+    return Form(
+      key: charactersTabViewModel.formKey,
+      child: TextFormField(
+        controller: charactersTabViewModel.searchController,
+        onEditingComplete: () {
+          if (charactersTabViewModel.formKey.currentState!.validate()) {
+            charactersTabViewModel.onChangeFilters();
+          }
+        },
+        onChanged: (value) {
+          if (value.isEmpty) {
+            charactersTabViewModel.onChangeFilters();
+          }
+        },
+        decoration: InputDecoration(
+          filled: true,
+          fillColor: Theme.of(context).colorScheme.surface,
+          hintText: 'Pesquisar personagens...',
+          prefixIcon: const Icon(Icons.search),
+          enabledBorder: InputBorder.none,
         ),
+        validator: (value) {
+          return Validator(value)
+              .isNotEmpty(message: 'Digite o nome do personagem para pesquisar')
+              .hasMinimumCharacters(charactersAmount: 2)
+              .validate();
+        },
+      ),
+    );
+  }
+
+  Widget _filtersRow() {
+    return Row(
+      children: [
+        AppDropdown<GenderEnum>(
+          label: 'Genero',
+          value: charactersTabViewModel.selectedGender,
+          items: GenderEnum.values,
+          itemLabelBuilder: (gender) => gender.genderLabel,
+          onChanged: (newGender) {
+            if (newGender != null) {
+              charactersTabViewModel.selectedGender = newGender;
+              charactersTabViewModel.onChangeGenderFilter(newGender);
+            }
+          },
+        ),
+        const SizedBox(width: 16),
+        AppDropdown<StatusEnum>(
+          label: 'Status',
+          value: charactersTabViewModel.selectedStatus,
+          items: StatusEnum.values,
+          itemLabelBuilder: (status) => status.statusLabel,
+          onChanged: (newStatus) {
+            if (newStatus != null) {
+              charactersTabViewModel.selectedStatus = newStatus;
+              charactersTabViewModel.onChangeStatusFilter(newStatus);
+            }
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _charactersList() {
+    return Expanded(
+      flex: 15,
+      child: ManualPagination<CharacterModel>(
+        controller: charactersTabViewModel.charactersListController,
+        itemBuilder: (context, character) {
+          return CharactersCard(
+            characterModel: character,
+            isFavorite: favoriteCharactersId.contains(character.id),
+            onTapFavoriteIcon: (bool favorite) {
+              if (favorite) {
+                onFavorite(character.id);
+                return;
+              }
+              onUnFavorite(character.id);
+            },
+            onTapCard: () {
+              context.push(Routes.detail.path, extra: character);
+            },
+          );
+        },
       ),
     );
   }

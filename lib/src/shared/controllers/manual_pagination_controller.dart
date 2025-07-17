@@ -67,6 +67,34 @@ class ManualPaginationController<T> {
     currentPageData.value = cachedData.data.sublist(start, end);
   }
 
+  int get currentPagesAmount =>
+      (cachedData.pagination.total! / currentDisplayLimit).ceil();
+
+  void onTapBack() {
+    if (currentPage > 1) {
+      currentPage--;
+      updateCurrentPageData();
+    }
+  }
+
+  void onTapForward() {
+    if (currentPage < currentPagesAmount) {
+      currentPage++;
+      updateCurrentPageData();
+    }
+  }
+
+  void onChangeItemsPerPage(int? items) {
+    if (items != null) {
+      final currentIndex = (currentPage - 1) * currentDisplayLimit;
+      final newCurrentPage = (currentIndex ~/ items) + 1;
+      currentPage = newCurrentPage;
+
+      currentDisplayLimit = items;
+      updateCurrentPageData();
+    }
+  }
+
   Future<void> reset() async {
     cachedData = PaginatedResponse(
       pagination: Pagination(perPage: itemsPerPage),
