@@ -30,7 +30,7 @@ class CharacterModel {
       name: json['name'] ?? 'Unknown',
       species: json['species'] ?? 'Unknown',
       status: StatusEnum.fromString(json['status']),
-      image: json['image'],
+      image: json['image'] ?? '',
       origin: json['origin']['name'] ?? 'Unknown',
       gender: GenderEnum.fromString(json['gender']),
       location: json['location']['name'] ?? 'Unknown',

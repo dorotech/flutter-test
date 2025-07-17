@@ -10,6 +10,8 @@ class ManualPaginationController<T> {
     PaginationState.loading,
   );
 
+  final ScrollController scrollController = ScrollController();
+
   final Future<PaginatedResponse<T>?> Function({required Pagination pagination})
   fetchPage;
 
@@ -72,6 +74,7 @@ class ManualPaginationController<T> {
 
   void onTapBack() {
     if (currentPage > 1) {
+      scrollController.animateTo(0, duration: Duration(seconds: 1), curve: Curves.easeOut);
       currentPage--;
       updateCurrentPageData();
     }
@@ -79,6 +82,7 @@ class ManualPaginationController<T> {
 
   void onTapForward() {
     if (currentPage < currentPagesAmount) {
+      scrollController.animateTo(0, duration: Duration(seconds: 1), curve: Curves.easeOut);
       currentPage++;
       updateCurrentPageData();
     }

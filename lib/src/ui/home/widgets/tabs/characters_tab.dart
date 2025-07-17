@@ -93,7 +93,7 @@ class CharactersTab extends StatelessWidget {
     return Row(
       children: [
         AppDropdown<GenderEnum>(
-          label: 'Genero',
+          label: 'Gênero',
           value: charactersTabViewModel.selectedGender,
           items: GenderEnum.values,
           itemLabelBuilder: (gender) => gender.genderLabel,
@@ -128,6 +128,7 @@ class CharactersTab extends StatelessWidget {
         controller: charactersTabViewModel.charactersListController,
         itemBuilder: (context, character) {
           return CharactersCard(
+            key: ValueKey(character.id),
             characterModel: character,
             isFavorite: favoriteCharactersId.contains(character.id),
             onTapFavoriteIcon: (bool favorite) {

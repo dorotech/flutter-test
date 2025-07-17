@@ -69,6 +69,7 @@ class ManualPagination<T> extends StatelessWidget {
                   child: ScrollConfiguration(
                     behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
                     child: SingleChildScrollView(
+                      controller: controller.scrollController,
                       physics: const AlwaysScrollableScrollPhysics(),
                       child: Wrap(
                         spacing: 8,

@@ -12,8 +12,8 @@ class EpisodeModel {
   factory EpisodeModel.fromJson(Map<String, dynamic> json) {
     return EpisodeModel(
       id: json['id'] as int,
-      name: json['name'] as String,
-      episode: json['episode'] as String,
+      name: json['name'] as String? ?? '',
+      episode: json['episode'] as String? ?? '',
     );
   }
 }
